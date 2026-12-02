@@ -80,6 +80,7 @@ public class OreSim extends Module {
         .name("baritone")
         .description("Set baritone ore positions to the simulated ones.")
         .defaultValue(true)
+        .visible(() -> BaritoneUtils.IS_AVAILABLE)
         .build());
 
     public boolean baritone() {
@@ -88,6 +89,8 @@ public class OreSim extends Module {
 
     @Override
     public WWidget getWidget(GuiTheme theme) {
+        if (!BaritoneUtils.IS_AVAILABLE) return null;
+
         WTable table = theme.table();
         table.add(theme.label("Supports: baritone-api, baritone-meteor, baritone-unoptimized. Recommended baritone-meteor for best compatibility")).expandX();
         table.row();

@@ -1,19 +1,25 @@
 package me.noramibu.tweaks.mixin;
 
+import com.bawnorton.mixinsquared.canceller.MixinCancellerRegistrar;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-
-import java.util.List;
-import java.util.Set;
 
 public class NoraTweaksMixinPlugin implements IMixinConfigPlugin {
     private static final boolean CATPUCCIN_OLD_LOADED = FabricLoader.getInstance().isModLoaded("catpuccin-addon");
     private static final boolean CATPPUCCIN_LOADED = FabricLoader.getInstance().isModLoaded("catppuccin-addon");
 
     @Override
-    public void onLoad(String mixinPackage) {}
+    public void onLoad(String mixinPackage) {
+        if (FabricLoader.getInstance().isModLoaded("meteor-rejects")) {
+            MixinCancellerRegistrar.register((targets, mixin) ->
+                    mixin.equals("anticope.rejects.mixin.baritone.MineProcessMixin"));
+        }
+    }
 
     @Override
     public String getRefMapperConfig() {
@@ -36,7 +42,22 @@ public class NoraTweaksMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return List.of("LocatorBarMixin");
+        List<String> mixins = new ArrayList<>();
+        mixins.add("LocatorBarMixin");
+
+        if (FabricLoader.getInstance().isModLoaded("meteor-rejects")) {
+            mixins.add("rejects.MeteorRejectsAddonMixin");
+        }
+
+        ClassLoader loader = getClass().getClassLoader();
+        if (loader.getResource("baritone/process/MineProcess.class") != null) {
+            mixins.add("baritone.MineProcessMixin");
+        }
+        if (loader.getResource("baritone/em.class") != null
+                || loader.getResource("baritone/ek.class") != null) {
+            mixins.add("baritone.MineProcessMixinApi");
+        }
+        return mixins;
     }
 
     @Override
