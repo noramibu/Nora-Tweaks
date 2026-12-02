@@ -12,6 +12,7 @@ val loaderVersion = project.property("loader_version") as String
 val fabricApiVersion = project.property("fabric_api_version") as String
 val meteorVersion = project.property("meteor_version") as String
 val baritoneVersion = project.property("baritone_version") as String
+val mixinSquaredVersion = "0.3.9"
 val xppleCubiomesVersion = project.property("xpple_cubiomes_version") as String
 val modVersion = project.property("mod.version") as String
 val mavenGroup = project.property("maven_group") as String
@@ -28,13 +29,15 @@ repositories {
     maven("xpple") { url = uri("https://maven.xpple.dev/maven2") }
     maven("meteor-maven") { url = uri("https://maven.meteordev.org/releases") }
     maven("meteor-maven-snapshots") { url = uri("https://maven.meteordev.org/snapshots") }
+    maven("bawnorton") { url = uri("https://maven.bawnorton.com/releases") }
     maven("JitPack") { url = uri("https://jitpack.io") }
 }
 
 val shade by configurations.creating
+val nestedMods = configurations.create("nestedMods")
 
 configurations.named("implementation") {
-    extendsFrom(shade)
+    extendsFrom(shade, nestedMods)
 }
 
 dependencies {
@@ -49,6 +52,9 @@ dependencies {
     compileOnly("meteordevelopment:baritone:${baritoneVersion}-SNAPSHOT") {
         isTransitive = false
     }
+    nestedMods("com.github.bawnorton.mixinsquared:mixinsquared-fabric:$mixinSquaredVersion") {
+        isTransitive = false
+    }
 
     // Cubiomes Java bindings (FFM). Native is loaded from resources at runtime.
     shade("dev.xpple:cubiomes:$xppleCubiomesVersion") { isTransitive = false }
@@ -59,6 +65,7 @@ tasks {
         val propertyMap = mapOf(
             "version" to project.version,
             "mc_version" to minecraftVersion,
+            "mixinsquared_jar" to "META-INF/jars/mixinsquared-fabric-$mixinSquaredVersion.jar",
         )
 
         inputs.properties(propertyMap)
@@ -72,6 +79,7 @@ tasks {
 
     val shadowJar by getting(ShadowJar::class) {
         configurations = listOf(shade)
+        into("META-INF/jars") { from(nestedMods) }
         archiveClassifier.set("")
         inputs.property("archivesName", project.base.archivesName.get())
 

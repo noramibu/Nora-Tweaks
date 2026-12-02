@@ -32,7 +32,6 @@ import me.noramibu.tweaks.commands.SeedCommand;
 import me.noramibu.tweaks.commands.HostInfoCommand;
 import me.noramibu.tweaks.utils.Seeds;
 import me.noramibu.tweaks.utils.StartupDataCollector;
-import net.fabricmc.loader.api.FabricLoader;
 
 public class NoraTweaks extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
@@ -79,47 +78,6 @@ public class NoraTweaks extends MeteorAddon {
         Systems.add(new StartupDataCollector());
 
         ConfigModifier.get();
-        
-        checkMeteorRejectsVersion();
-    }
-    
-    private void checkMeteorRejectsVersion() {
-        try {
-            var rejectsMod = FabricLoader.getInstance()
-                .getModContainer("meteor-rejects")
-                .orElse(null);
-            
-            if (rejectsMod != null) {
-                String version = rejectsMod.getMetadata().getVersion().getFriendlyString();
-                LOG.info("Detected Meteor Rejects version: {}", version);
-                
-                if (isVersionLowerThan(version, "0.4.0")) {
-                    LOG.warn("=".repeat(60));
-                    LOG.warn("Your Meteor Rejects version ({}) is outdated.", version);
-                    LOG.warn("Please use the updated fork of Meteor Rejects for better compatibility:");
-                    LOG.warn("https://github.com/MCDxAI/meteor-rejects-v2");
-                    LOG.warn("=".repeat(60));
-                }
-            }
-        } catch (Exception e) {
-        }
-    }
-    
-    private boolean isVersionLowerThan(String version, String target) {
-        try {
-            String[] vParts = version.split("[.-]");
-            String[] tParts = target.split("[.-]");
-            
-            for (int i = 0; i < Math.min(3, Math.min(vParts.length, tParts.length)); i++) {
-                int v = Integer.parseInt(vParts[i].replaceAll("[^0-9]", ""));
-                int t = Integer.parseInt(tParts[i].replaceAll("[^0-9]", ""));
-                if (v < t) return true;
-                if (v > t) return false;
-            }
-            return false;
-        } catch (Exception e) {
-            return false;
-        }
     }
 
     @Override

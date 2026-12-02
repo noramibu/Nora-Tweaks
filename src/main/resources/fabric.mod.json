@@ -20,6 +20,9 @@
   "mixins": [
     "nora-tweaks.mixins.json"
   ],
+  "jars": [
+    { "file": "${mixinsquared_jar}" }
+  ],
   "custom": {
     "meteor-client:color": "225,25,25",
     "modmenu": {
